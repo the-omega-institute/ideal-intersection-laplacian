@@ -30,7 +30,7 @@ Requires: sympy (pip install sympy).
 import sys
 
 try:
-    from sympy import symbols, Poly, factor_list, nroots, divisors, Integer, GF
+    from sympy import symbols, Poly, nroots, divisors, Integer, GF
 except ImportError:
     print("ERROR: sympy is required. Install with: pip install sympy")
     sys.exit(1)
@@ -81,18 +81,9 @@ def integer_roots(poly):
 # ----------------------------------------------------------------------
 
 def factorization_info(poly):
-    factors, _ = factor_list(poly, x)
-    out = []
-    has_irr = False
-    for f, m in factors:
-        try:
-            deg = int(f.degree()) if hasattr(f, 'degree') else 1
-        except Exception:
-            deg = 1
-        out.append((f, m, deg))
-        if deg >= 2:
-            has_irr = True
-    return out, has_irr
+    _, factors = poly.factor_list()
+    out = [(factor, multiplicity, factor.degree()) for factor, multiplicity in factors]
+    return out, any(degree >= 2 for _, _, degree in out)
 
 
 # ----------------------------------------------------------------------
@@ -255,8 +246,7 @@ def main():
 
     print()
     print("Interpretation:")
-    print("  - If 'irrational?' is True for all (a,b), the cubic always")
-    print("    has a non-integer root, so the graph is not integral.")
+    print("  - 'irrational?' is the exact non-integrality check for each tested cubic.")
     print("  - If 'trapped?' is True for all (a,b), the non-integer root")
     print("    is always located between two consecutive integers.")
     print("  - If 'p_irr' is a small prime for all (a,b), a modular")
