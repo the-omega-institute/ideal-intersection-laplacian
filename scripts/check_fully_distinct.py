@@ -19,7 +19,7 @@ Diagnostic, not proof. Requires sympy.
 import sys
 
 try:
-    from sympy import symbols, Matrix, Poly, nroots
+    from sympy import symbols, Matrix, Poly, factor_list, nroots
 except ImportError:
     print("ERROR: sympy is required. pip install sympy")
     sys.exit(1)
@@ -61,7 +61,7 @@ def quotient_matrix(k1, k2, k3):
 def analyze(k1, k2, k3):
     B = quotient_matrix(k1, k2, k3)
     g_poly = B.charpoly(x).as_poly().exquo(Poly(x, x))
-    _, factors = g_poly.factor_list()
+    _, factors = factor_list(g_poly, x)
     degrees = [factor.degree() for factor, _ in factors]
     has_irr = any(degree >= 2 for degree in degrees)
     # Numerical roots

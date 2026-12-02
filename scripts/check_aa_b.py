@@ -30,7 +30,7 @@ Requires: sympy (pip install sympy).
 import sys
 
 try:
-    from sympy import symbols, Poly, nroots, divisors, Integer, GF
+    from sympy import symbols, Poly, factor_list, nroots, divisors, Integer, GF
 except ImportError:
     print("ERROR: sympy is required. Install with: pip install sympy")
     sys.exit(1)
@@ -81,7 +81,7 @@ def integer_roots(poly):
 # ----------------------------------------------------------------------
 
 def factorization_info(poly):
-    _, factors = poly.factor_list()
+    _, factors = factor_list(poly, x)
     out = [(factor, multiplicity, factor.degree()) for factor, multiplicity in factors]
     return out, any(degree >= 2 for _, _, degree in out)
 
