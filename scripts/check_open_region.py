@@ -17,10 +17,10 @@ This script is a DIAGNOSTIC, not a proof. It requires sympy.
 """
 
 import sys
-from math import isqrt
 
 try:
-    from sympy import symbols, Matrix, Poly, Integer, divisors
+    from sympy import symbols, Matrix, Poly, divisors
+    from sympy.ntheory.primetest import is_square
 except ImportError:
     print("ERROR: sympy is required. pip install sympy")
     sys.exit(1)
@@ -69,8 +69,7 @@ def quotient_matrix(a, b, c):
 
 def quintic(B):
     """Return h(x) = charpoly(B) / x as a Poly over Z."""
-    char_expr = B.charpoly(x).as_expr()
-    return Poly(char_expr / x, x, domain='ZZ')
+    return B.charpoly(x).as_poly().exquo(Poly(x, x))
 
 
 def has_noninteger_root(h):
@@ -85,24 +84,21 @@ def has_noninteger_root(h):
     the answer is immediately True.
     """
     disc = h.discriminant()
-    if disc != 0:
-        disc_sq = Integer(disc).is_square
-        if disc_sq is False:
-            return True
+    if disc != 0 and not is_square(disc):
+        return True
 
     remaining = Poly(h, x, domain='ZZ')
     while remaining.degree() > 0:
         const = int(remaining.all_coeffs()[-1])
         if const == 0:
-            remaining = Poly(remaining.as_expr() / x, x, domain='ZZ')
+            remaining = remaining.exquo(Poly(x, x))
             continue
         found = False
         for d in divisors(abs(const)):
             for sign in (1, -1):
                 r = sign * int(d)
                 if remaining.eval(r) == 0:
-                    remaining = Poly(remaining.as_expr() / (x - r),
-                                     x, domain='ZZ')
+                    remaining = remaining.exquo(Poly(x - r, x))
                     found = True
                     break
             if found:

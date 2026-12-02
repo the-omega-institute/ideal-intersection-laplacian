@@ -1,0 +1,287 @@
+{
+  "schema_version": 2,
+  "status": "active",
+  "owners": [
+    "host",
+    "installer",
+    "host-installation",
+    "aa-b",
+    "aa-b-tests",
+    "fully-distinct",
+    "fully-distinct-tests",
+    "open-region",
+    "open-region-tests"
+  ],
+  "projects": [],
+  "scripts": [
+    {
+      "id": "installer",
+      "language": "sh",
+      "path": ".chrono-harness/install-tools.sh",
+      "test_script": "host-installation",
+      "actions": {
+        "install": {
+          "operation": "install.host",
+          "tool": "mise",
+          "argv": [
+            "run",
+            "harness-setup"
+          ]
+        }
+      }
+    },
+    {
+      "id": "host-installation",
+      "language": "sh",
+      "path": ".chrono-harness/check-installation.sh",
+      "tests_for": "installer",
+      "actions": {
+        "execute": {
+          "operation": "verify.host-installation",
+          "tool": "sh",
+          "argv": [
+            ".chrono-harness/check-installation.sh"
+          ]
+        },
+        "verify-adapters": {
+          "operation": "verify.host-adapters",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.host-adapters.rlib,dep-info={operation_state}/verify.host-adapters.rlib.d",
+            ".chrono-harness/ci/host_adapters.rs",
+            "-o",
+            "{operation_state}/verify.host-adapters.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        }
+      }
+    },
+    {
+      "id": "aa-b",
+      "language": "python",
+      "path": "scripts/check_aa_b.py",
+      "test_script": "aa-b-tests",
+      "actions": {
+        "check": {
+          "operation": "check.aa-b",
+          "tool": "uv",
+          "argv": [
+            "run",
+            "--no-project",
+            "--no-python-downloads",
+            "--with",
+            "sympy==1.14.0",
+            "--with",
+            "mpmath==1.3.0",
+            "--",
+            "python",
+            "-B",
+            "scripts/check_aa_b.py"
+          ]
+        }
+      }
+    },
+    {
+      "id": "aa-b-tests",
+      "language": "python",
+      "path": "tests/check_aa_b_result.py",
+      "tests_for": "aa-b",
+      "actions": {
+        "verify": {
+          "operation": "verify.aa-b-tests",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.aa-b-tests.rlib,dep-info={operation_state}/verify.aa-b-tests.rlib.d",
+            ".chrono-harness/ci/repeated_exponents.rs",
+            "-o",
+            "{operation_state}/verify.aa-b-tests.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        },
+        "execute": {
+          "operation": "test.aa-b",
+          "tool": "uv",
+          "argv": [
+            "run",
+            "--no-project",
+            "--no-python-downloads",
+            "--with",
+            "sympy==1.14.0",
+            "--with",
+            "mpmath==1.3.0",
+            "--",
+            "python",
+            "-B",
+            "tests/check_aa_b_result.py"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fully-distinct",
+      "language": "python",
+      "path": "scripts/check_fully_distinct.py",
+      "test_script": "fully-distinct-tests",
+      "actions": {
+        "check": {
+          "operation": "check.fully-distinct",
+          "tool": "uv",
+          "argv": [
+            "run",
+            "--no-project",
+            "--no-python-downloads",
+            "--with",
+            "sympy==1.14.0",
+            "--with",
+            "mpmath==1.3.0",
+            "--",
+            "python",
+            "-B",
+            "scripts/check_fully_distinct.py"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fully-distinct-tests",
+      "language": "python",
+      "path": "tests/check_fully_distinct_result.py",
+      "tests_for": "fully-distinct",
+      "actions": {
+        "verify": {
+          "operation": "verify.fully-distinct-tests",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.fully-distinct-tests.rlib,dep-info={operation_state}/verify.fully-distinct-tests.rlib.d",
+            ".chrono-harness/ci/distinct_exponents.rs",
+            "-o",
+            "{operation_state}/verify.fully-distinct-tests.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        },
+        "execute": {
+          "operation": "test.fully-distinct",
+          "tool": "uv",
+          "argv": [
+            "run",
+            "--no-project",
+            "--no-python-downloads",
+            "--with",
+            "sympy==1.14.0",
+            "--with",
+            "mpmath==1.3.0",
+            "--",
+            "python",
+            "-B",
+            "tests/check_fully_distinct_result.py"
+          ]
+        }
+      }
+    },
+    {
+      "id": "open-region",
+      "language": "python",
+      "path": "scripts/check_open_region.py",
+      "test_script": "open-region-tests",
+      "actions": {
+        "check": {
+          "operation": "check.open-region",
+          "tool": "uv",
+          "argv": [
+            "run",
+            "--no-project",
+            "--no-python-downloads",
+            "--with",
+            "sympy==1.14.0",
+            "--with",
+            "mpmath==1.3.0",
+            "--",
+            "python",
+            "-B",
+            "scripts/check_open_region.py"
+          ]
+        }
+      }
+    },
+    {
+      "id": "open-region-tests",
+      "language": "python",
+      "path": "tests/check_open_region_result.py",
+      "tests_for": "open-region",
+      "actions": {
+        "verify": {
+          "operation": "verify.open-region-tests",
+          "tool": "verus",
+          "argv": [
+            "--crate-type=lib",
+            "--no-cheating",
+            "--no-external-by-default",
+            "--num-threads",
+            "2",
+            "--output-json",
+            "--compile",
+            "--emit=link={operation_state}/verify.open-region-tests.rlib,dep-info={operation_state}/verify.open-region-tests.rlib.d",
+            ".chrono-harness/ci/open_region.rs",
+            "-o",
+            "{operation_state}/verify.open-region-tests.rlib",
+            "-Zchecksum-hash-algorithm=sha256"
+          ],
+          "output_contract": {
+            "version": "0.2026.04.24.f8e1704",
+            "commit": "f8e17045c4ac17a02e566b8997070f2eecc255be"
+          }
+        },
+        "execute": {
+          "operation": "test.open-region",
+          "tool": "uv",
+          "argv": [
+            "run",
+            "--no-project",
+            "--no-python-downloads",
+            "--with",
+            "sympy==1.14.0",
+            "--with",
+            "mpmath==1.3.0",
+            "--",
+            "python",
+            "-B",
+            "tests/check_open_region_result.py"
+          ]
+        }
+      }
+    }
+  ]
+}
